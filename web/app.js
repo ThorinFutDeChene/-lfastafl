@@ -479,6 +479,7 @@ async function load(){
   const previous=game&&game.id===requestedGame?game:null;
   const previousHistoryCount=previous?.history?.length||0;
   game=state.game;you=state.you;reviewVotes=state.review_votes||{};hostSeats=state.seats||{};
+  globalThis.AlfastaflShell?.setMatchContext(state.game.id,state.tournament);
   // A tournament spectator follows every match on the authenticated live
   // tournament wall. Embedded board frames must never start nested walls.
   if(!isHost&&!q.has('broadcast-view')&&you?.role==='spectator'&&
@@ -738,6 +739,7 @@ async function pending(){
  if(!isHost)return;
  try{
   const results=await api('pending');$('pending').replaceChildren();
+  globalThis.AlfastaflShell?.setRequests(results.pending);
   for(const request of results.pending){
    const div=document.createElement('div');
    div.className='pending-request';

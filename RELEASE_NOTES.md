@@ -1,3 +1,11 @@
+# Álfastafl 0.7.3-dev5 — Autorisations dans la colonne latérale
+
+- Demandes de joueurs, choix du camp, refus et état des places directement entre les QR codes.
+- Partie sélectionnée uniquement ; tournois inchangés.
+- Affiche reportée.
+
+---
+
 # Álfastafl 0.7.3-dev4 — Fiabilité réseau et diffusion des tournois
 
 - Reprise automatique de la lecture des QR de tournoi après une panne réseau, sans contourner l’autorisation ni la limite de spectateurs.

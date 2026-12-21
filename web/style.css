@@ -1261,3 +1261,9 @@ body.desktop-shell .tournament-detail .tournament-podium-results p{
 #tournament-final-podium .podium-dismiss[hidden]{display:none!important}
 #tournament-final-podium[data-organizer="true"]{cursor:pointer}
 @keyframes podium-entry{from{opacity:0;translate:0 40px;filter:blur(10px)}to{opacity:1;translate:0 0;filter:none}}
+
+body.desktop-shell #shell-qr-column:has(#shell-match-rail:not([hidden])) .shell-rail-middle{display:none}
+body.desktop-shell #shell-match-rail{min-height:0;flex:1 1 0;margin:0;font-size:.78rem}
+body.desktop-shell #rail-match-roster,body.desktop-shell #rail-match-requests{display:grid;gap:5px}
+body.desktop-shell #rail-match-count,body.desktop-shell #rail-match-error{margin:0;font-size:.7rem;overflow-wrap:anywhere}
+body.desktop-shell #shell-qr-column:has(#shell-tournament-rail:not([hidden])) #shell-match-rail{display:none}

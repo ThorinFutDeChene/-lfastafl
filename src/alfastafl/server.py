@@ -1606,7 +1606,7 @@ class AppHandler(BaseHTTPRequestHandler):
                         # result/cinematic after a match is finished.
                         st.keep_lan_active()
                     return self.send({'game':g.as_dict(),'you':auth and {'role':auth['role'],'camp':auth['camp'],'name':auth['name']},'invites':st.invites.get(gid) if self.admin() else None,
-                                      'seats':{camp:{'name':seat['name'],'host':bool(seat.get('local_host'))}
+                                      'seats':{camp:{'name':seat['name'],'host':bool(seat.get('local_host')), 'connected':bool(seat.get('connected'))}
                                                for camp,seat in st._seats(gid).items()}
                                                if self.admin() else None,
                                       'review_votes':st.repetition_votes.get(gid,{}),

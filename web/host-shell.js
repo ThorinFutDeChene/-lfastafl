@@ -53,7 +53,57 @@
   {role:'spectator',figure:el('shell-spectator-code'),img:el('shell-spectator-image'),
    note:el('shell-spectator-note')},
  ];
+ let matchContext=null,requests=[],railSignature='',railBusy=false,railError='';
+ const rail=el('shell-match-rail');
+ function setMatchContext(id,tournament){
+  matchContext={id,tournament};updateMatchRail();
+ }
+ function setRequests(value){requests=value||[];updateMatchRail();}
+ function updateMatchRail(){
+  const visible=Boolean(game&&game.id===gameId&&matchContext?.id===gameId&&
+   !matchContext.tournament&&game.status!=='finished'&&game.reason!=='saved_by_host'&&
+   !globalThis.AlfastaflTournaments?.active()&&!globalThis.AlfastaflBroadcast?.currentTournament());
+  rail.hidden=!visible;
+  if(!visible){railSignature='';return;}
+  const queue=requests.filter(r=>r.game===gameId&&r.role==='player');
+  const signature=JSON.stringify([gameId,queue.map(r=>[r.id,r.name,r.available_camps]),hostSeats,railBusy,railError]);
+  if(signature===railSignature)return;
+  railSignature=signature;
+  const roster=el('rail-match-roster');roster.replaceChildren();
+  for(const [camp,label] of [['elf','Elfes'],['dwarf','Nains']]){
+   const seat=hostSeats[camp],row=document.createElement('div');
+   row.className='rail-request';
+   const name=document.createElement('strong');name.textContent=label+' : '+(seat?.name||'Libre');
+   const status=document.createElement('small');status.textContent=seat?(seat.host?'PC hôte':seat.connected?'Connecté':'Déconnecté'):'En attente';
+   row.append(name,status);roster.append(row);
+  }
+  const list=el('rail-match-requests');list.replaceChildren();
+  el('rail-match-count').textContent=queue.length?queue.length+' demande(s)':'Aucune demande';
+  el('rail-match-error').textContent=railError;
+  for(const r of queue){
+   const card=document.createElement('div');card.className='rail-request';
+   const name=document.createElement('strong');name.textContent=r.name;
+   const actions=document.createElement('div');actions.className='rail-request-actions';
+   const camps=r.available_camps||[];
+   function button(label,endpoint,camp){
+    const b=document.createElement('button');b.type='button';b.textContent=label;
+    b.className=endpoint==='approve'?'rail-approve':'rail-reject';b.disabled=railBusy;
+    b.onclick=async()=>{
+     if(railBusy||gameId!==r.game)return;
+     railBusy=true;railError='';updateMatchRail();
+     try{await api(endpoint,{request:r.id,camp});await pending();await load();}
+     catch(error){railError=error.message||String(error);await pending();}
+     finally{railBusy=false;updateMatchRail();}
+    };
+    actions.append(b);
+   }
+   for(const camp of camps)button('Autoriser '+(camp==='elf'?'Elfes':'Nains'),'approve',camp);
+   button('Refuser','reject',null);
+   card.append(name,actions);list.append(card);
+  }
+ }
  function updateStatus(){
+  updateMatchRail();
   const active=Boolean(game&&game.id===gameId);
   el('shell-empty-board').hidden=active;
   const title=active ? 'Partie '+game.id.slice(0,8)+' • '+game.mode :
@@ -154,5 +204,5 @@
   fetch('/api/lan/activity',{method:'POST',
    headers:{'X-Alfastafl-Host-Action':'lan-activity'}}).catch(()=>{});
  },4500);
- window.AlfastaflShell={open,syncInvites,onCreated,onSelected,updateStatus};
+ window.AlfastaflShell={open,syncInvites,onCreated,onSelected,updateStatus,setMatchContext,setRequests};
 })();
