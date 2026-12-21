@@ -281,7 +281,9 @@ test('A stalled periodic state request never overlaps another poll', {timeout:30
   const app=await makeHarness();
   app.holdState();
   const pending=app.poll();
+  await new Promise(resolve=>setImmediate(resolve));
   const reads=app.stateReads;
+  assert.equal(reads,2,'The held request must have reached the server');
   await app.poll();await app.poll();
   assert.equal(app.stateReads,reads,'No duplicate polling during a network stall');
   app.releaseState();await pending;
